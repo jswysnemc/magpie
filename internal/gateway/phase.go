@@ -407,6 +407,14 @@ func (e *lineEdits) same(line []byte) {
 	}
 }
 
+// raw is the line at at in lines, written anew as nb.
+func (e *lineEdits) raw(lines []byte, at int, nb []byte) {
+	if e.b == nil {
+		e.b = append(make([]byte, 0, len(lines)+len(nb)), lines[:at]...)
+	}
+	e.b = append(e.b, nb...)
+}
+
 // data is the line at at in lines, its data now nb, ending in end.
 func (e *lineEdits) data(lines []byte, at int, nb, end []byte) {
 	if e.b == nil {

@@ -2404,9 +2404,14 @@ func (d *responsesDecoder) decodeEvent(data string, emit func(Event)) error {
 			d.thought = false
 			emit(Event{Kind: KThink, Text: "\n\n"})
 		}
-	case "response.reasoning_summary_text.delta", "response.reasoning_text.delta":
+	case "response.reasoning_summary_text.delta", "response.reasoning_text.delta",
+		"response.reasoning.delta", "response.reasoning_summary.delta":
+		// the last two are OpenResponses' names (Vercel AI Gateway):
+		// response.reasoning.delta is a model's reasoning text, given
+		// here as the summary a Responses reader knows
 		d.endCall(emit)
-		if ev.Delta != "" && ev.Type == "response.reasoning_summary_text.delta" {
+		if ev.Delta != "" && (ev.Type == "response.reasoning_summary_text.delta" ||
+			ev.Type == "response.reasoning_summary.delta") {
 			d.thought = true
 		}
 		emit(Event{Kind: KThink, Text: ev.Delta})
